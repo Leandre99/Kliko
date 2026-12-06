@@ -26,6 +26,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const { data: month } = await db().from("orders").select("total,status").gte("created_at", since.toISOString()).in("status", ["paid", "delivered"]);
   const revenue = (month ?? []).reduce((a, o) => a + o.total, 0);
   const { count: toDeliver } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "paid");
+  const { count: toCheck } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "pending").eq("payment_method", "momo").not("payment_ref", "is", null);
 
   return (
     <>
@@ -33,6 +34,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <div className="mt-6 grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         <Stat label="Chiffre d'affaires 30 j" value={fcfa(revenue)} />
         <Stat label="Commandes payées 30 j" value={String(month?.length ?? 0)} />
+        <Stat label="Paiements MoMo à vérifier" value={String(toCheck ?? 0)} hot={(toCheck ?? 0) > 0} />
         <Stat label="À livrer maintenant" value={String(toDeliver ?? 0)} hot={(toDeliver ?? 0) > 0} />
       </div>
 
@@ -57,7 +59,11 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 <td className="p-3 font-bold whitespace-nowrap"><Link href={`/admin/commandes/${o.id}`} className="underline">{o.ref}</Link></td>
                 <td className="p-3">{o.customer_name}<div className="text-soft text-sm">{o.customer_email}</div></td>
                 <td className="p-3 capitalize">{o.payment_method}</td>
-                <td className="p-3"><span className={`text-[13px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${COLORS[o.status]}`}>{STATUS_LABEL[o.status]}</span></td>
+                <td className="p-3">{o.status === "pending" && o.payment_ref && o.payment_method === "momo" ? (
+                  <span className="text-[13px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-coral text-white">Paiement à vérifier</span>
+                ) : (
+                  <span className={`text-[13px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${COLORS[o.status]}`}>{STATUS_LABEL[o.status]}</span>
+                )}</td>
                 <td className="p-3 text-right font-bold whitespace-nowrap tabular-nums">{fcfa(o.total)}</td>
                 <td className="p-3 whitespace-nowrap text-soft">{new Date(o.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
               </tr>

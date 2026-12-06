@@ -50,6 +50,10 @@ gh repo create kliko --private --source=. --push
    - `ADMIN_PASSWORD` (solide) et `ADMIN_SECRET` (longue chaîne aléatoire : `openssl rand -hex 32`)
 3. Clique sur **Deploy**. Pour un domaine perso, va dans **Settings > Domains**.
 
+### 4 bis. Numéro marchand Mobile Money (sans commission d'agrégateur)
+Ajoute `NEXT_PUBLIC_MOMO_MERCHANT` (ton numéro marchand) et `NEXT_PUBLIC_MOMO_MERCHANT_NAME` dans Vercel, puis redéploie. L'option « Mobile Money direct » apparaît en premier au panier.
+Le client paie sur ton numéro puis saisit l'ID de transaction sur sa page de commande. Dans `/admin`, la commande apparaît en « Paiement à vérifier » : tu contrôles l'ID et le montant dans ton historique marchand, puis tu cliques sur « Confirmer le paiement ». La livraison part alors toute seule. Si `ADMIN_EMAIL` et Resend sont configurés, tu reçois un e-mail à chaque paiement déclaré.
+
 ### 4. FedaPay (Mobile Money)
 1. Crée ton compte sur fedapay.com et commence en **sandbox**.
 2. Copie ta clé secrète dans `FEDAPAY_SECRET_KEY` et mets `FEDAPAY_ENV=sandbox`.

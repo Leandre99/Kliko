@@ -25,8 +25,9 @@ export async function POST(req: NextRequest) {
 
     if (!name || !EMAIL.test(email)) return bad("Nom et e-mail valides obligatoires.");
     if (!lines.length) return bad("Ton panier est vide.");
-    if (!["fedapay", "stripe", "whatsapp"].includes(method)) return bad("Moyen de paiement inconnu.");
+    if (!["momo", "fedapay", "stripe", "whatsapp"].includes(method)) return bad("Moyen de paiement inconnu.");
     if (!hasDb()) return bad("Boutique en mode démo : branche Supabase pour accepter des commandes.", 503);
+    if (method === "momo" && !process.env.NEXT_PUBLIC_MOMO_MERCHANT) return bad("Le paiement marchand n'est pas encore activé.", 503);
     if (method === "fedapay" && !hasFedapay()) return bad("Mobile Money n'est pas encore activé.", 503);
     if (method === "stripe" && !hasStripe()) return bad("Le paiement par carte n'est pas encore activé.", 503);
 
@@ -63,6 +64,10 @@ export async function POST(req: NextRequest) {
     if (itemsErr) throw itemsErr;
 
     const orderUrl = `${siteUrl()}/commande/${order.id}?t=${order.access_token}`;
+
+    if (method === "momo") {
+      return NextResponse.json({ url: orderUrl });
+    }
 
     if (method === "fedapay") {
       const pay = await createFedapayPayment({

@@ -5,7 +5,11 @@ import { useCart } from "@/components/CartProvider";
 import { fcfa } from "@/lib/format";
 import type { PaymentMethod } from "@/lib/types";
 
+const MERCHANT = process.env.NEXT_PUBLIC_MOMO_MERCHANT;
 const METHODS: { id: PaymentMethod; title: string; desc: string }[] = [
+  ...(MERCHANT
+    ? [{ id: "momo" as PaymentMethod, title: "Mobile Money direct", desc: `Paie sur notre numéro marchand ${MERCHANT}, sans frais` }]
+    : []),
   { id: "fedapay", title: "Mobile Money", desc: "MTN MoMo, Moov Money ou carte, via FedaPay" },
   { id: "stripe", title: "Carte bancaire", desc: "Visa, Mastercard, partout dans le monde" },
   { id: "whatsapp", title: "Sur WhatsApp", desc: "On finalise le paiement avec toi en message" },
@@ -13,7 +17,7 @@ const METHODS: { id: PaymentMethod; title: string; desc: string }[] = [
 
 export default function CartPage() {
   const { lines, total, setQty, remove, clear, ready } = useCart();
-  const [method, setMethod] = useState<PaymentMethod>("fedapay");
+  const [method, setMethod] = useState<PaymentMethod>(MERCHANT ? "momo" : "fedapay");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [waDone, setWaDone] = useState<{ url: string; orderUrl: string } | null>(null);

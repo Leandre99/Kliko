@@ -43,7 +43,7 @@ create table if not exists orders (
   customer_name text not null,
   customer_email text not null,
   customer_phone text,
-  payment_method text not null check (payment_method in ('fedapay','stripe','whatsapp')),
+  payment_method text not null check (payment_method in ('fedapay','stripe','whatsapp','momo')),
   payment_ref text,
   status text not null default 'pending' check (status in ('pending','paid','delivered','cancelled')),
   total integer not null,
@@ -52,6 +52,10 @@ create table if not exists orders (
   paid_at timestamptz,
   delivered_at timestamptz
 );
+
+-- Ajout du paiement direct sur numéro marchand (bases créées avant)
+alter table orders drop constraint if exists orders_payment_method_check;
+alter table orders add constraint orders_payment_method_check check (payment_method in ('fedapay','stripe','whatsapp','momo'));
 
 create table if not exists order_items (
   id uuid primary key default gen_random_uuid(),

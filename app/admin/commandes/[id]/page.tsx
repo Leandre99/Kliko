@@ -52,8 +52,12 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <form action={confirmPayment} className="flex flex-wrap gap-3 items-end flex-1">
             <input type="hidden" name="id" value={order.id} />
             <div className="flex-1 min-w-[200px]">
-              <label className="label" htmlFor="payment_ref">Réf. du paiement reçu (optionnel)</label>
-              <input id="payment_ref" name="payment_ref" className="field" placeholder="ID transaction MoMo" />
+              <label className="label" htmlFor="payment_ref">
+                {order.payment_method === "momo" && order.payment_ref
+                  ? `Vérifie dans ton historique marchand : ID ${order.payment_ref}, montant ${fcfa(order.total)}`
+                  : "Réf. du paiement reçu (optionnel)"}
+              </label>
+              <input id="payment_ref" name="payment_ref" className="field" placeholder="ID transaction MoMo" defaultValue={order.payment_ref ?? ""} />
             </div>
             <button className="btn btn-ink">Confirmer le paiement</button>
           </form>

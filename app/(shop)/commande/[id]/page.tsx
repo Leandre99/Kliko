@@ -6,6 +6,7 @@ import { getOrder, markPaid } from "@/lib/orders";
 import { getFedapayStatus } from "@/lib/fedapay";
 import { fcfa, STATUS_LABEL, waLink } from "@/lib/format";
 import CopyButton from "@/components/CopyButton";
+import MomoPay from "@/components/MomoPay";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ma commande", robots: { index: false } };
@@ -45,6 +46,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </li>
           ))}
         </ol>
+      )}
+
+      {order.status === "pending" && order.payment_method === "momo" && (
+        <MomoPay orderId={order.id} token={order.access_token} amount={fcfa(order.total)} ref={order.ref} declared={order.payment_ref} />
       )}
 
       {order.status === "pending" && order.payment_method === "whatsapp" && (

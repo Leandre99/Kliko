@@ -1,5 +1,5 @@
 export type DeliveryMode = "auto" | "manual";
-export type PaymentMethod = "fedapay" | "stripe" | "whatsapp";
+export type PaymentMethod = "momo" | "fedapay" | "stripe" | "whatsapp";
 export type OrderStatus = "pending" | "paid" | "delivered" | "cancelled";
 
 export interface Product {
