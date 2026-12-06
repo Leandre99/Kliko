@@ -1,0 +1,99 @@
+-- Kliko : schéma de base de données (à coller dans Supabase > SQL Editor)
+
+create extension if not exists pgcrypto;
+
+create table if not exists products (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  category text not null default 'Divers',
+  tagline text,
+  description text,
+  price integer not null check (price >= 0),          -- en FCFA
+  compare_price integer,                               -- prix barré (optionnel)
+  duration_label text,                                 -- ex. "1 mois", "12 mois"
+  delivery_mode text not null default 'manual' check (delivery_mode in ('auto','manual')),
+  color text not null default '#1F3BFF',
+  badge text,
+  featured boolean not null default false,
+  active boolean not null default true,
+  sort integer not null default 100,
+  created_at timestamptz not null default now()
+);
+
+-- Stock de codes pour la livraison automatique
+create table if not exists codes (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references products(id) on delete cascade,
+  content text not null,
+  order_id uuid,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists codes_free_idx on codes(product_id) where order_id is null;
+
+create table if not exists orders (
+  id uuid primary key default gen_random_uuid(),
+  ref text unique not null,
+  access_token text not null default encode(gen_random_bytes(16), 'hex'),
+  customer_name text not null,
+  customer_email text not null,
+  customer_phone text,
+  payment_method text not null check (payment_method in ('fedapay','stripe','whatsapp')),
+  payment_ref text,
+  status text not null default 'pending' check (status in ('pending','paid','delivered','cancelled')),
+  total integer not null,
+  note text,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz,
+  delivered_at timestamptz
+);
+
+create table if not exists order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders(id) on delete cascade,
+  product_id uuid references products(id) on delete set null,
+  name text not null,
+  unit_price integer not null,
+  quantity integer not null check (quantity > 0),
+  delivery_mode text not null,
+  delivered boolean not null default false,
+  delivery_content text
+);
+
+-- Réserve atomiquement des codes libres pour une commande
+create or replace function claim_codes(p_product_id uuid, p_qty int, p_order_id uuid)
+returns setof codes
+language plpgsql
+as $$
+begin
+  return query
+  update codes c set order_id = p_order_id, used_at = now()
+  where c.id in (
+    select id from codes
+    where product_id = p_product_id and order_id is null
+    order by created_at
+    limit p_qty
+    for update skip locked
+  )
+  returning c.*;
+end;
+$$;
+
+-- Le site n'utilise que la clé service_role côté serveur : on ferme l'accès public.
+alter table products enable row level security;
+alter table codes enable row level security;
+alter table orders enable row level security;
+alter table order_items enable row level security;
+
+-- Produits d'exemple (modifie-les ou supprime-les depuis /admin)
+insert into products (slug, name, category, tagline, description, price, compare_price, duration_label, delivery_mode, color, badge, featured, sort) values
+('carte-google-play-10', 'Carte Google Play 10 $', 'Cartes cadeaux', 'Applis, jeux et abonnements Android', 'Code officiel Google Play à saisir dans le Play Store. Livré par e-mail dès le paiement.', 6900, null, 'Code unique', 'auto', '#19C37D', 'Livraison instantanée', true, 10),
+('carte-psn-20', 'Carte PlayStation 20 $', 'Gaming', 'Jeux, PS Plus et contenus PSN', 'Carte prépayée PlayStation Store, région US. Vérifie la région de ton compte avant d''acheter.', 13500, null, 'Code unique', 'auto', '#1F3BFF', null, true, 20),
+('recharge-steam-20', 'Recharge Steam 20 $', 'Gaming', 'Ajoute des fonds à ton portefeuille Steam', 'Code Steam officiel. Utilisable sur ton compte quelle que soit ta région.', 13900, null, 'Code unique', 'auto', '#0E0E10', null, false, 30),
+('canva-pro-config', 'Canva Pro : activation accompagnée', 'Outils pro', 'On active ton Canva Pro sur ton propre compte', 'Tu gardes ton compte et tes designs. On t''accompagne pour souscrire à l''offre officielle au meilleur tarif et on configure ton kit de marque.', 7500, 9900, '1 mois', 'manual', '#7B3BFF', 'Populaire', true, 40),
+('pack-templates-instagram', 'Pack 120 templates Instagram', 'Packs créatifs', 'Posts et stories prêts à personnaliser', '120 modèles Canva modifiables pour commerces, coachs et marques. Lien d''accès livré automatiquement.', 4900, 9900, 'Accès à vie', 'auto', '#FF5A4E', '-50 %', true, 50),
+('formation-pub-facebook', 'Formation : pub Facebook rentable', 'Formations', 'De zéro à ta première campagne qui vend', '12 vidéos, fichiers de ciblage et checklists. Accès envoyé par e-mail.', 15000, 25000, 'Accès à vie', 'manual', '#FFC700', null, true, 60),
+('site-vitrine-express', 'Site vitrine express', 'Services', 'Ton site pro en ligne en 72 h', 'Une page d''accueil, tes services, contact WhatsApp et Google Maps. Nom de domaine en option.', 45000, null, 'Livré en 72 h', 'manual', '#0B8F87', null, false, 70),
+('carte-apple-25', 'Carte App Store & iTunes 25 $', 'Cartes cadeaux', 'Applis, iCloud+, Apple Music', 'Carte cadeau Apple officielle, région US.', 17000, null, 'Code unique', 'auto', '#E11D74', null, false, 80)
+on conflict (slug) do nothing;

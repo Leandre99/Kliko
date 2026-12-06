@@ -1,0 +1,64 @@
+/* VOICE   occasion : boutique vive, sûre d'elle, pensée pour le téléphone
+   IDEA    un présentoir de cartes prépayées et de pass : chaque produit est un ticket coloré perforé
+   PICTURE un éventail de pass géants dans le hero, qui se redresse au survol
+   COLOUR  blanc franc, encre noire, cobalt dominant, jaune soleil en appui, corail pour l'urgence
+   TYPE    Unbounded (titres, gras et rond) + Inter (texte)
+   LAYOUT  bande cobalt pleine largeur en tête, grille de pass, étapes en rangée, bande jaune paiements */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --ink: #0e0e10;
+  --soft: #5b5d6b;
+  --line: #e7e8ef;
+  --card: #f5f6fb;
+  --font-display: "Unbounded";
+  --font-body: "Inter";
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0c12;
+    --ink: #f3f4f8;
+    --soft: #a3a6b8;
+    --line: #23253a;
+    --card: #141626;
+    color-scheme: dark;
+  }
+}
+
+* { min-width: 0; }
+html { scroll-padding-top: 80px; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(4vw, 16px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; font-weight: 700; transition: transform .15s, background .15s; white-space: nowrap; }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #FFC700; outline-offset: 2px; }
+.btn-ink { background: var(--ink); color: var(--bg); }
+.btn-sun { background: #FFC700; color: #0e0e10; }
+.btn-cobalt { background: #1F3BFF; color: #fff; }
+.btn-ghost { border: 2px solid currentColor; }
+.field { width: 100%; min-height: 48px; padding: .7rem 1rem; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; }
+.field:focus { border-color: #1F3BFF; outline: none; }
+.label { display: block; font-size: 14px; font-weight: 600; margin-bottom: .35rem; }
+
+/* Le pass : ticket perforé */
+.pass { position: relative; border-radius: 22px; color: #fff; overflow: hidden; isolation: isolate; }
+.pass::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,.28), transparent 55%),
+  repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 2px, transparent 2px 12px); }
+.pass .notch { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); top: 62%; }
+.pass .perf { position: absolute; left: 18px; right: 18px; top: calc(62% + 10px); border-top: 2px dashed rgba(255,255,255,.45); }
+.on-light { color: #0e0e10; }
+.on-light .perf { border-color: rgba(0,0,0,.25); }
+
+.fan .pass { box-shadow: 0 24px 50px -24px rgba(0,0,0,.45); }
+.fan:hover .p1 { transform: rotate(-4deg) translateX(-6%); }
+.fan:hover .p3 { transform: rotate(4deg) translateX(6%); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

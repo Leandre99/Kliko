@@ -1,0 +1,15 @@
+import type { Product } from "./types";
+
+// Catalogue de démonstration, affiché tant que Supabase n'est pas branché.
+const base = { active: true, tagline: null, compare_price: null, badge: null, featured: false };
+
+export const SAMPLE_PRODUCTS: Product[] = [
+  { ...base, id: "s1", slug: "carte-google-play-10", name: "Carte Google Play 10 $", category: "Cartes cadeaux", tagline: "Applis, jeux et abonnements Android", description: "Code officiel Google Play à saisir dans le Play Store. Livré par e-mail dès le paiement.", price: 6900, duration_label: "Code unique", delivery_mode: "auto", color: "#19C37D", badge: "Livraison instantanée", featured: true, sort: 10 },
+  { ...base, id: "s2", slug: "carte-psn-20", name: "Carte PlayStation 20 $", category: "Gaming", tagline: "Jeux, PS Plus et contenus PSN", description: "Carte prépayée PlayStation Store, région US.", price: 13500, duration_label: "Code unique", delivery_mode: "auto", color: "#1F3BFF", featured: true, sort: 20 },
+  { ...base, id: "s3", slug: "recharge-steam-20", name: "Recharge Steam 20 $", category: "Gaming", tagline: "Ajoute des fonds à ton portefeuille Steam", description: "Code Steam officiel.", price: 13900, duration_label: "Code unique", delivery_mode: "auto", color: "#0E0E10", sort: 30 },
+  { ...base, id: "s4", slug: "canva-pro-config", name: "Canva Pro : activation accompagnée", category: "Outils pro", tagline: "On active ton Canva Pro sur ton propre compte", description: "Tu gardes ton compte et tes designs. On t'accompagne pour souscrire à l'offre officielle et on configure ton kit de marque.", price: 7500, compare_price: 9900, duration_label: "1 mois", delivery_mode: "manual", color: "#7B3BFF", badge: "Populaire", featured: true, sort: 40 },
+  { ...base, id: "s5", slug: "pack-templates-instagram", name: "Pack 120 templates Instagram", category: "Packs créatifs", tagline: "Posts et stories prêts à personnaliser", description: "120 modèles Canva modifiables pour commerces, coachs et marques.", price: 4900, compare_price: 9900, duration_label: "Accès à vie", delivery_mode: "auto", color: "#FF5A4E", badge: "-50 %", featured: true, sort: 50 },
+  { ...base, id: "s6", slug: "formation-pub-facebook", name: "Formation : pub Facebook rentable", category: "Formations", tagline: "De zéro à ta première campagne qui vend", description: "12 vidéos, fichiers de ciblage et checklists.", price: 15000, compare_price: 25000, duration_label: "Accès à vie", delivery_mode: "manual", color: "#FFC700", featured: true, sort: 60 },
+  { ...base, id: "s7", slug: "site-vitrine-express", name: "Site vitrine express", category: "Services", tagline: "Ton site pro en ligne en 72 h", description: "Une page d'accueil, tes services, contact WhatsApp et Google Maps.", price: 45000, duration_label: "Livré en 72 h", delivery_mode: "manual", color: "#0B8F87", sort: 70 },
+  { ...base, id: "s8", slug: "carte-apple-25", name: "Carte App Store & iTunes 25 $", category: "Cartes cadeaux", tagline: "Applis, iCloud+, Apple Music", description: "Carte cadeau Apple officielle, région US.", price: 17000, duration_label: "Code unique", delivery_mode: "auto", color: "#E11D74", sort: 80 },
+];
