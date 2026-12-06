@@ -73,6 +73,7 @@ create table if not exists order_items (
 create or replace function claim_codes(p_product_id uuid, p_qty int, p_order_id uuid)
 returns setof codes
 language plpgsql
+set search_path = public
 as $$
 begin
   return query
@@ -87,6 +88,8 @@ begin
   returning c.*;
 end;
 $$;
+
+revoke execute on function claim_codes(uuid, int, uuid) from public, anon, authenticated;
 
 -- Le site n'utilise que la clé service_role côté serveur : on ferme l'accès public.
 alter table products enable row level security;
