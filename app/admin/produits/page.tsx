@@ -84,6 +84,7 @@ function ProductForm({ p }: { p: Product | null }) {
           <F label="Badge" name="badge" v={p?.badge} placeholder="Populaire" />
           <F label="Ordre d'affichage" name="sort" v={p?.sort ?? 100} type="number" />
         </div>
+        <F label="Services inclus (pack), séparés par des virgules" name="includes" v={p?.includes?.join(", ")} placeholder="Netflix Standard, Spotify Premium" />
         <F label="Slug (URL)" name="slug" v={p?.slug} placeholder="généré depuis le nom" />
         <div className="flex flex-wrap gap-5">
           <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="w-5 h-5 accent-[#1F3BFF]" /> En ligne</label>

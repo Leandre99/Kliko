@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
     const name = String(body.name ?? "").trim().slice(0, 80);
     const email = String(body.email ?? "").trim().toLowerCase().slice(0, 120);
     const phone = String(body.phone ?? "").trim().slice(0, 30);
+    const note = String(body.note ?? "").trim().slice(0, 1000);
     const lines = (Array.isArray(body.items) ? body.items : [])
       .map((l: any) => ({ slug: String(l.slug), qty: Math.min(20, Math.max(1, Math.floor(Number(l.qty) || 1))) }))
       .slice(0, 30);
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     const { data: order, error } = await db()
       .from("orders")
-      .insert({ ref: newRef(), customer_name: name, customer_email: email, customer_phone: phone || null, payment_method: method, total })
+      .insert({ ref: newRef(), customer_name: name, customer_email: email, customer_phone: phone || null, payment_method: method, total, note: note || null })
       .select("*")
       .single();
     if (error || !order) throw error;

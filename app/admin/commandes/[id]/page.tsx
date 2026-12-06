@@ -40,6 +40,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         </div>
       </div>
 
+      {order.note && (
+        <div className="mt-4 rounded-[18px] bg-[var(--bg)] border border-line p-5">
+          <div className="text-sm text-soft mb-1">Infos d&apos;activation du client</div>
+          <p className="whitespace-pre-wrap break-words">{order.note}</p>
+        </div>
+      )}
+
       {order.status === "pending" && (
         <div className="mt-6 rounded-[18px] bg-sun text-[#0e0e10] p-5 flex flex-wrap gap-3 items-end">
           <form action={confirmPayment} className="flex flex-wrap gap-3 items-end flex-1">

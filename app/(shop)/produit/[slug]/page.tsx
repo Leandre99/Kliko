@@ -42,6 +42,21 @@ export default async function ProductPage({ params }: Props) {
             {p.compare_price && p.compare_price > p.price && <span className="text-soft line-through text-lg">{fcfa(p.compare_price)}</span>}
           </div>
 
+          {p.includes?.length ? (
+            <div className="mt-6">
+              <h2 className="font-bold mb-2">Ce pack contient</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {p.includes.map((s) => (
+                  <li key={s} className="flex items-center gap-2 rounded-xl bg-card px-3 py-2.5 font-semibold">
+                    <span className="w-5 h-5 rounded-full bg-mint text-white grid place-items-center text-[12px]" aria-hidden="true">✓</span>
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-soft">Activé sur tes propres comptes : tu nous donnes seulement l&apos;e-mail de chaque compte, jamais ton mot de passe.</p>
+            </div>
+          ) : null}
+
           <dl className="mt-6 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-card p-4">
               <dt className="text-sm text-soft">Livraison</dt>

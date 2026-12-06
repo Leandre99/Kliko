@@ -12,6 +12,7 @@ create table if not exists products (
   price integer not null check (price >= 0),          -- en FCFA
   compare_price integer,                               -- prix barré (optionnel)
   duration_label text,                                 -- ex. "1 mois", "12 mois"
+  includes text[],                                     -- services inclus dans un pack
   delivery_mode text not null default 'manual' check (delivery_mode in ('auto','manual')),
   color text not null default '#1F3BFF',
   badge text,
@@ -20,6 +21,9 @@ create table if not exists products (
   sort integer not null default 100,
   created_at timestamptz not null default now()
 );
+
+-- Mise à jour d'une base créée avant l'ajout des packs
+alter table products add column if not exists includes text[];
 
 -- Stock de codes pour la livraison automatique
 create table if not exists codes (
@@ -96,4 +100,13 @@ insert into products (slug, name, category, tagline, description, price, compare
 ('formation-pub-facebook', 'Formation : pub Facebook rentable', 'Formations', 'De zéro à ta première campagne qui vend', '12 vidéos, fichiers de ciblage et checklists. Accès envoyé par e-mail.', 15000, 25000, 'Accès à vie', 'manual', '#FFC700', null, true, 60),
 ('site-vitrine-express', 'Site vitrine express', 'Services', 'Ton site pro en ligne en 72 h', 'Une page d''accueil, tes services, contact WhatsApp et Google Maps. Nom de domaine en option.', 45000, null, 'Livré en 72 h', 'manual', '#0B8F87', null, false, 70),
 ('carte-apple-25', 'Carte App Store & iTunes 25 $', 'Cartes cadeaux', 'Applis, iCloud+, Apple Music', 'Carte cadeau Apple officielle, région US.', 17000, null, 'Code unique', 'auto', '#E11D74', null, false, 80)
+on conflict (slug) do nothing;
+
+-- Packs multi-abonnements (activés sur les propres comptes des clients, livraison manuelle).
+-- Prix d'exemple : ajuste-les selon ton coût réel + ta marge.
+insert into products (slug, name, category, tagline, description, price, duration_label, delivery_mode, color, badge, featured, sort, includes) values
+('pack-total-5-en-1', 'Pack Total 5 en 1', 'Packs abonnements', 'Streaming, musique et les deux meilleures IA', 'Les 5 abonnements officiels activés sur tes propres comptes et payés pour toi pendant 1 mois. Tu paies une seule fois en Mobile Money, on s''occupe du reste. Aucun mot de passe demandé.', 39900, '1 mois', 'manual', '#0E0E10', 'Le plus complet', true, 1, array['Netflix Standard','Prime Video','Spotify Premium','ChatGPT Plus','Claude Pro']),
+('pack-streaming', 'Pack Streaming', 'Packs abonnements', 'Films, séries et musique sans carte bancaire', 'Netflix, Prime Video et Spotify Premium activés sur tes comptes pour 1 mois.', 14900, '1 mois', 'manual', '#E50914', null, true, 2, array['Netflix Standard','Prime Video','Spotify Premium']),
+('pack-duo-ia', 'Pack Duo IA', 'Packs abonnements', 'ChatGPT Plus et Claude Pro pour bosser 2x plus vite', 'Les deux assistants IA en version payante, activés sur tes propres comptes pour 1 mois.', 27900, '1 mois', 'manual', '#1F3BFF', 'Étudiants et pros', true, 3, array['ChatGPT Plus','Claude Pro']),
+('pack-createur', 'Pack Créateur', 'Packs abonnements', 'L''IA, le design et la musique pour créer', 'ChatGPT Plus, Canva Pro et Spotify Premium activés sur tes comptes pour 1 mois.', 21900, '1 mois', 'manual', '#7B3BFF', null, false, 4, array['ChatGPT Plus','Canva Pro','Spotify Premium'])
 on conflict (slug) do nothing;

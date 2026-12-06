@@ -32,6 +32,7 @@ export default function CartPage() {
           name: f.get("name"),
           email: f.get("email"),
           phone: f.get("phone"),
+          note: f.get("note"),
           items: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
         }),
       });
@@ -112,6 +113,11 @@ export default function CartPage() {
             <div>
               <label className="label" htmlFor="phone">Téléphone / WhatsApp</label>
               <input id="phone" name="phone" type="tel" className="field" autoComplete="tel" placeholder="+229 01 00 00 00 00" />
+            </div>
+            <div>
+              <label className="label" htmlFor="note">Comptes à activer (pour les packs)</label>
+              <textarea id="note" name="note" rows={3} className="field" placeholder={"Netflix : moi@gmail.com\nSpotify : moi@gmail.com"} />
+              <p className="mt-1 text-[13px] text-soft">Indique seulement les e-mails. Ne donne jamais tes mots de passe.</p>
             </div>
           </div>
 

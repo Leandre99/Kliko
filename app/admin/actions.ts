@@ -83,6 +83,9 @@ export async function saveProduct(f: FormData) {
     featured: f.get("featured") === "on",
     active: f.get("active") === "on",
     sort: int(f, "sort") ?? 100,
+    includes: str(f, "includes")
+      ? str(f, "includes").split(",").map((s) => s.trim()).filter(Boolean)
+      : null,
   };
   const { error } = id ? await db().from("products").update(row).eq("id", id) : await db().from("products").insert(row);
   if (error) throw new Error(error.message);

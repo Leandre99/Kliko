@@ -11,7 +11,7 @@ export function isLight(hex: string) {
 }
 
 /** Visuel "ticket" d'un produit, sans image externe. */
-export function PassVisual({ p, className = "", big = false }: { p: Pick<Product, "name" | "color" | "category" | "duration_label">; className?: string; big?: boolean }) {
+export function PassVisual({ p, className = "", big = false }: { p: Pick<Product, "name" | "color" | "category" | "duration_label"> & { includes?: string[] | null }; className?: string; big?: boolean }) {
   return (
     <div className={`pass ${isLight(p.color) ? "on-light" : ""} ${className}`} style={{ background: p.color }}>
       <span className="notch" style={{ left: -11 }} />
@@ -20,7 +20,7 @@ export function PassVisual({ p, className = "", big = false }: { p: Pick<Product
       <div className={`flex flex-col h-full ${big ? "p-5 sm:p-7" : "p-5"}`}>
         <div className="flex items-start justify-between gap-3">
           <span className={`font-semibold opacity-85 ${big ? "text-base" : "text-[13px]"}`}>{p.category}</span>
-          <span className={`font-display font-bold opacity-90 ${big ? "text-3xl" : "text-xl"}`}>{initials(p.name)}</span>
+          <span className={`font-display font-bold opacity-90 ${big ? "text-3xl" : "text-xl"}`}>{p.includes?.length ? `${p.includes.length} en 1` : initials(p.name)}</span>
         </div>
         <div className={`mt-auto font-display font-bold leading-[1.05] ${big ? "text-[clamp(18px,2.4vw,28px)]" : "text-lg"} line-clamp-2`} style={{ paddingBottom: "30%" }}>
           {p.name}
@@ -49,7 +49,15 @@ export default function PassCard({ p, stock }: { p: Product; stock?: number }) {
           </span>
         </div>
         <Link href={`/produit/${p.slug}`} className="font-bold text-[17px] mt-1 hover:underline">{p.name}</Link>
-        {p.tagline && <p className="text-soft text-[15px]">{p.tagline}</p>}
+        {p.includes?.length ? (
+          <ul className="flex flex-wrap gap-1.5 mt-1" aria-label="Inclus">
+            {p.includes.map((s) => (
+              <li key={s} className="text-[13px] font-semibold px-2 py-0.5 rounded-md border border-line">{s}</li>
+            ))}
+          </ul>
+        ) : (
+          p.tagline && <p className="text-soft text-[15px]">{p.tagline}</p>
+        )}
         <div className="mt-auto pt-3 flex items-center justify-between gap-3">
           <div className="whitespace-nowrap">
             <span className="font-display font-bold text-xl">{fcfa(p.price)}</span>

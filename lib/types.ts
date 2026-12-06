@@ -12,6 +12,7 @@ export interface Product {
   price: number;
   compare_price: number | null;
   duration_label: string | null;
+  includes: string[] | null;
   delivery_mode: DeliveryMode;
   color: string;
   badge: string | null;
