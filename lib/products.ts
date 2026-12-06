@@ -4,7 +4,7 @@ import { SAMPLE_PRODUCTS } from "./sample";
 import type { Product } from "./types";
 
 export async function getProducts(opts: { all?: boolean } = {}): Promise<Product[]> {
-  if (!hasDb()) return SAMPLE_PRODUCTS;
+  if (!hasDb()) return opts.all ? SAMPLE_PRODUCTS : SAMPLE_PRODUCTS.filter((p) => p.active);
   let q = db().from("products").select("*").order("sort").order("created_at");
   if (!opts.all) q = q.eq("active", true);
   const { data, error } = await q;
@@ -13,7 +13,7 @@ export async function getProducts(opts: { all?: boolean } = {}): Promise<Product
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
-  if (!hasDb()) return SAMPLE_PRODUCTS.find((p) => p.slug === slug) ?? null;
+  if (!hasDb()) return SAMPLE_PRODUCTS.find((p) => p.slug === slug && p.active) ?? null;
   const { data } = await db().from("products").select("*").eq("slug", slug).eq("active", true).maybeSingle();
   return (data as Product) ?? null;
 }

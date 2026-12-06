@@ -117,3 +117,14 @@ insert into products (slug, name, category, tagline, description, price, duratio
 ('pack-duo-ia', 'Pack Duo IA', 'Packs abonnements', 'ChatGPT Plus et Claude Pro pour bosser 2x plus vite', 'Les deux assistants IA en version payante, activés sur tes propres comptes pour 1 mois.', 27900, '1 mois', 'manual', '#1F3BFF', 'Étudiants et pros', true, 3, array['ChatGPT Plus','Claude Pro']),
 ('pack-createur', 'Pack Créateur', 'Packs abonnements', 'L''IA, le design et la musique pour créer', 'ChatGPT Plus, Canva Pro et Spotify Premium activés sur tes comptes pour 1 mois.', 21900, '1 mois', 'manual', '#7B3BFF', null, false, 4, array['ChatGPT Plus','Canva Pro','Spotify Premium'])
 on conflict (slug) do nothing;
+
+-- Catalogue « livré par code ou lien » (déc. 2026) : les packs qui exigent une carte bancaire
+-- sur le compte du client sont masqués ; Claude Pro attend la réouverture des cadeaux Anthropic.
+update products set active = false, featured = false
+where slug in ('pack-total-5-en-1','pack-streaming','pack-duo-ia','pack-createur','canva-pro-config');
+
+insert into products (slug, name, category, tagline, description, price, duration_label, delivery_mode, color, badge, featured, active, sort) values
+('netflix-carte-25', 'Netflix : carte cadeau 25 $', 'Streaming', 'Environ 3 mois de Netflix Standard au Bénin', 'Code officiel en dollars à saisir sur netflix.com/redeem, sur ton propre compte. Ton compte doit être facturé en dollars US (c''est le cas au Bénin). Aucun mot de passe à donner. Le solde paie tes mois Netflix jusqu''à épuisement.', 18900, 'Env. 3 mois', 'auto', '#E50914', 'Par code', true, true, 1),
+('netflix-carte-50', 'Netflix : carte cadeau 50 $', 'Streaming', 'Environ 6 mois de Netflix Standard au Bénin', 'Code officiel en dollars à saisir sur netflix.com/redeem, sur ton propre compte. Ton compte doit être facturé en dollars US (c''est le cas au Bénin). Aucun mot de passe à donner.', 36900, 'Env. 6 mois', 'auto', '#B20710', 'Meilleur prix', true, true, 2),
+('claude-pro-cadeau-1-mois', 'Claude Pro : abonnement cadeau 1 mois', 'IA', 'Le lien cadeau officiel, activé sur ton compte', 'Lien cadeau officiel Anthropic à activer sur claude.ai/gift/redeem. Aucune carte bancaire ni mot de passe. Bientôt disponible.', 14900, '1 mois', 'auto', '#D97757', 'Bientôt', false, false, 3)
+on conflict (slug) do nothing;
