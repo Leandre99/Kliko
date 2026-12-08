@@ -18,6 +18,21 @@ Une boutique Next.js pour vendre des cartes cadeaux, des abonnements, des packs 
 
 **Sécurité :** les prix sont recalculés côté serveur à partir de la base. Le paiement FedaPay est revérifié auprès de l'API FedaPay et le webhook Stripe est signé. Les tables Supabase sont fermées au public (RLS) et seul le serveur y accède.
 
+## Deux boutiques, un seul code
+
+La variable `NEXT_PUBLIC_MARKET` choisit la boutique :
+
+| | `bj` (par défaut) | `fr` |
+|---|---|---|
+| Devise | FCFA | Euro (prix stockés en centimes) |
+| Paiement | Numéro marchand MoMo, FedaPay, Stripe, WhatsApp | Stripe (carte, Apple Pay, Google Pay), WhatsApp |
+| Accueil | Catalogue de produits | Composeur « 5 abonnements au choix » |
+| Admin | Commandes, Produits, Stock | + **Packs** (services, durées, prix, paiement en 2 fois) |
+
+Chaque boutique est un projet Vercel distinct qui pointe sur ce même dépôt, avec **sa propre base Supabase**.
+
+**Paiement en 2 fois** : une durée cochée « 2 fois » dans `/admin/packs` se paie moitié à la commande et moitié 30 jours plus tard. Le client règle la 2e tranche depuis sa page de commande, par carte (Stripe, webhook `installment=2`) ou sur WhatsApp. Dans l'admin, une carte « 2e tranches à encaisser » signale les retards et un bouton permet de marquer une tranche payée à la main.
+
 ## Lancer en local
 
 ```bash

@@ -5,7 +5,7 @@ import { getProduct, getProducts, getStock } from "@/lib/products";
 import { PassVisual } from "@/components/PassCard";
 import PassCard from "@/components/PassCard";
 import AddToCart from "@/components/AddToCart";
-import { fcfa } from "@/lib/format";
+import { money } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +38,8 @@ export default async function ProductPage({ params }: Props) {
           {p.tagline && <p className="mt-3 text-lg text-soft">{p.tagline}</p>}
 
           <div className="mt-6 flex items-baseline gap-3 whitespace-nowrap">
-            <span className="font-display text-4xl font-bold">{fcfa(p.price)}</span>
-            {p.compare_price && p.compare_price > p.price && <span className="text-soft line-through text-lg">{fcfa(p.compare_price)}</span>}
+            <span className="font-display text-4xl font-bold">{money(p.price)}</span>
+            {p.compare_price && p.compare_price > p.price && <span className="text-soft line-through text-lg">{money(p.compare_price)}</span>}
           </div>
 
           {p.includes?.length ? (

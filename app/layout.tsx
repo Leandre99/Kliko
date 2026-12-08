@@ -2,12 +2,18 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { siteUrl } from "@/lib/format";
+import { market } from "@/lib/market";
+
+const M = market();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Kliko · Cartes cadeaux, abonnements et packs numériques", template: "%s · Kliko" },
-  description: "Cartes cadeaux, abonnements et packs numériques payés en Mobile Money, carte ou WhatsApp. Livraison en minutes.",
-  openGraph: { title: "Kliko", description: "Clique. Paie. C'est livré.", type: "website", locale: "fr_FR" },
+  title: {
+    default: M.packBuilder ? `${M.brand} · Ton pack de ${M.packSize} abonnements` : `${M.brand} · Cartes cadeaux, abonnements et packs numériques`,
+    template: `%s · ${M.brand}`,
+  },
+  description: M.heroText,
+  openGraph: { title: M.brand, description: M.tagline, type: "website", locale: "fr_FR" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1F3BFF" };

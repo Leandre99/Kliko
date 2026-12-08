@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { hasDb } from "@/lib/supabase";
 import { getOrder } from "@/lib/orders";
 import { orderLink } from "@/lib/mail";
-import { fcfa, STATUS_LABEL } from "@/lib/format";
-import { cancelOrder, confirmPayment, deliverItem, retryAutoDelivery } from "../../actions";
+import { money, STATUS_LABEL } from "@/lib/format";
+import { cancelOrder, confirmPayment, confirmSecondPayment, deliverItem, retryAutoDelivery } from "../../actions";
 import CopyButton from "@/components/CopyButton";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
     <div className="max-w-3xl">
       <Link href="/admin" className="text-soft hover:underline">← Commandes</Link>
       <h1 className="mt-2 text-3xl font-extrabold">{order.ref}</h1>
-      <p className="mt-1 font-semibold">{STATUS_LABEL[order.status]} · {fcfa(order.total)} · {order.payment_method}</p>
+      <p className="mt-1 font-semibold">{STATUS_LABEL[order.status]} · {money(order.total)} · {order.payment_method}</p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-[18px] bg-[var(--bg)] border border-line p-5">
@@ -47,6 +47,31 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         </div>
       )}
 
+      {order.installments === 2 && (
+        <div className={`mt-4 rounded-[18px] p-5 ${order.second_due > 0 ? "bg-[var(--bg)] border-2 border-cobalt" : "bg-[var(--bg)] border border-line"}`}>
+          <div className="text-sm text-soft mb-1">Paiement en 2 fois</div>
+          {order.second_due > 0 ? (
+            <>
+              <p className="font-semibold">
+                2e tranche de {money(order.second_due)} à encaisser
+                {order.second_due_at ? ` avant le ${new Date(order.second_due_at).toLocaleDateString("fr-FR")}` : ""}
+                {order.second_due_at && new Date(order.second_due_at) < new Date() ? " : en retard" : ""}
+              </p>
+              <form action={confirmSecondPayment} className="mt-3 flex flex-wrap gap-3 items-end">
+                <input type="hidden" name="id" value={order.id} />
+                <div className="flex-1 min-w-[200px]">
+                  <label className="label" htmlFor="second_ref">Réf. du paiement (optionnel)</label>
+                  <input id="second_ref" name="ref" className="field" />
+                </div>
+                <button className="btn btn-ink">Marquer la 2e tranche payée</button>
+              </form>
+            </>
+          ) : (
+            <p className="font-semibold">Les deux tranches sont réglées{order.second_paid_at ? ` (2e le ${new Date(order.second_paid_at).toLocaleDateString("fr-FR")})` : ""}.</p>
+          )}
+        </div>
+      )}
+
       {order.status === "pending" && (
         <div className="mt-6 rounded-[18px] bg-sun text-[#0e0e10] p-5 flex flex-wrap gap-3 items-end">
           <form action={confirmPayment} className="flex flex-wrap gap-3 items-end flex-1">
@@ -54,7 +79,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <div className="flex-1 min-w-[200px]">
               <label className="label" htmlFor="payment_ref">
                 {order.payment_method === "momo" && order.payment_ref
-                  ? `Vérifie dans ton historique marchand : ID ${order.payment_ref}, montant ${fcfa(order.total)}`
+                  ? `Vérifie dans ton historique marchand : ID ${order.payment_ref}, montant ${money(order.total - (order.second_due ?? 0))}`
                   : "Réf. du paiement reçu (optionnel)"}
               </label>
               <input id="payment_ref" name="payment_ref" className="field" placeholder="ID transaction MoMo" defaultValue={order.payment_ref ?? ""} />
@@ -77,7 +102,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 <div className="font-bold">{i.quantity} × {i.name}</div>
                 <div className="text-sm text-soft">{i.delivery_mode === "auto" ? "Automatique" : "Manuelle"} · {i.delivered ? "livré" : "à livrer"}</div>
               </div>
-              <div className="font-bold whitespace-nowrap">{fcfa(i.unit_price * i.quantity)}</div>
+              <div className="font-bold whitespace-nowrap">{money(i.unit_price * i.quantity)}</div>
             </div>
             {i.delivery_content && <pre className="mt-3 rounded-xl bg-card p-3 whitespace-pre-wrap break-words text-[14px]">{i.delivery_content}</pre>}
             {!i.delivered && order.status !== "pending" && order.status !== "cancelled" && (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Logo } from "@/components/Header";
 import LogoutButton from "./LogoutButton";
+import { market } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -13,6 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin" className="flex items-center gap-2 font-display font-bold shrink-0"><Logo size={26} /> Admin</Link>
           <nav className="flex gap-1 text-[15px] font-semibold ml-2 shrink-0">
             <Link href="/admin" className="px-3 py-2 rounded-full hover:bg-white/10">Commandes</Link>
+            {market().packBuilder && <Link href="/admin/packs" className="px-3 py-2 rounded-full hover:bg-white/10">Packs</Link>}
             <Link href="/admin/produits" className="px-3 py-2 rounded-full hover:bg-white/10">Produits</Link>
             <Link href="/admin/stock" className="px-3 py-2 rounded-full hover:bg-white/10">Stock</Link>
           </nav>

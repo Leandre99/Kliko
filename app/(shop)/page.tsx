@@ -2,10 +2,13 @@ import Link from "next/link";
 import { getProducts, getStock } from "@/lib/products";
 import PassCard, { PassVisual } from "@/components/PassCard";
 import { hasDb } from "@/lib/supabase";
+import { market } from "@/lib/market";
+import HomeFr from "@/components/HomeFr";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  if (market().packBuilder) return <HomeFr />;
   const [products, stock] = await Promise.all([getProducts(), getStock()]);
   const fav = products.filter((p) => p.featured);
   const featured = (fav.length >= 4 ? fav : products).slice(0, fav.length >= 8 ? 8 : 4);

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { waLink } from "@/lib/format";
+import { market } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Aide et FAQ" };
 
-const FAQ = [
+const FAQ_BJ = [
   ["Combien de temps pour recevoir ma commande ?", "Les produits marqués « Livraison instantanée » sont envoyés automatiquement dès que le paiement est confirmé, par e-mail et sur ta page de commande. Les produits « Livré par notre équipe » sont traités sous 24 h, souvent bien plus vite."],
   ["Quels moyens de paiement acceptez-vous ?", "MTN Mobile Money et Moov Money via FedaPay, les cartes Visa et Mastercard via Stripe, ou un paiement guidé sur WhatsApp."],
   ["Je n'ai pas reçu mon e-mail.", "Vérifie tes spams, puis ouvre le lien de suivi de ta commande. Si le paiement est confirmé mais rien n'apparaît, écris-nous sur WhatsApp avec ta référence (KL-…)."],
@@ -11,7 +12,16 @@ const FAQ = [
   ["Puis-je être remboursé ?", "Un code livré et visible ne peut plus être remboursé. Si un code ne fonctionne pas, contacte-nous : on vérifie et on le remplace."],
 ];
 
+const FAQ_FR = [
+  ["Comment fonctionne le pack ?", "Tu choisis 5 services parmi la liste, puis une durée. Le prix dépend seulement de la durée, pas des services choisis."],
+  ["Comment mes abonnements sont-ils activés ?", "Sur tes propres comptes. Tu nous indiques l'e-mail de chaque compte au moment de la commande, jamais ton mot de passe. Tu reçois un e-mail dès que tout est actif."],
+  ["Comment payer l'année en 2 fois ?", "Choisis « 1 an », puis « 2 fois ». Tu paies la moitié à la commande et le reste 30 jours plus tard, depuis le lien de suivi de ta commande. Sans frais."],
+  ["Quels moyens de paiement acceptez-vous ?", "Carte bancaire (Visa, Mastercard), Apple Pay et Google Pay via Stripe, ou un paiement guidé sur WhatsApp."],
+  ["Puis-je changer un service en cours de route ?", "Écris-nous sur WhatsApp avec ta référence de commande : on regarde ce qui est possible selon le service."],
+];
+
 export default function Aide() {
+  const FAQ = market().id === "fr" ? FAQ_FR : FAQ_BJ;
   return (
     <div className="wrap py-10 sm:py-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <div>

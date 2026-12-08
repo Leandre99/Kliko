@@ -2,22 +2,29 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
-import { fcfa } from "@/lib/format";
+import { money } from "@/lib/format";
+import { market } from "@/lib/market";
 import type { PaymentMethod } from "@/lib/types";
 
+const M = market();
 const MERCHANT = process.env.NEXT_PUBLIC_MOMO_MERCHANT;
-const METHODS: { id: PaymentMethod; title: string; desc: string }[] = [
+const ALL_METHODS: { id: PaymentMethod; title: string; desc: string }[] = [
   ...(MERCHANT
     ? [{ id: "momo" as PaymentMethod, title: "Mobile Money direct", desc: `Paie sur notre numéro marchand ${MERCHANT}, sans frais` }]
     : []),
   { id: "fedapay", title: "Mobile Money", desc: "MTN MoMo, Moov Money ou carte, via FedaPay" },
-  { id: "stripe", title: "Carte bancaire", desc: "Visa, Mastercard, partout dans le monde" },
+  {
+    id: "stripe",
+    title: "Carte bancaire",
+    desc: M.id === "fr" ? "Visa, Mastercard, Apple Pay ou Google Pay, paiement sécurisé" : "Visa, Mastercard, partout dans le monde",
+  },
   { id: "whatsapp", title: "Sur WhatsApp", desc: "On finalise le paiement avec toi en message" },
 ];
+const METHODS = ALL_METHODS.filter((m) => M.payments.includes(m.id));
 
 export default function CartPage() {
   const { lines, total, setQty, remove, clear, ready } = useCart();
-  const [method, setMethod] = useState<PaymentMethod>(MERCHANT ? "momo" : "fedapay");
+  const [method, setMethod] = useState<PaymentMethod>(METHODS[0]?.id ?? "whatsapp");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [waDone, setWaDone] = useState<{ url: string; orderUrl: string } | null>(null);
@@ -37,7 +44,7 @@ export default function CartPage() {
           email: f.get("email"),
           phone: f.get("phone"),
           note: f.get("note"),
-          items: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
+          items: lines.map((l) => (l.pack ? { slug: l.slug, pack: l.pack } : { slug: l.slug, qty: l.qty })),
         }),
       });
       const json = await res.json();
@@ -71,8 +78,8 @@ export default function CartPage() {
     return (
       <div className="wrap py-20 text-center">
         <h1 className="text-4xl font-extrabold">Ton panier est vide</h1>
-        <p className="mt-3 text-soft text-lg">Cartes cadeaux, abonnements, packs : tout est dans le catalogue.</p>
-        <Link href="/catalogue" className="btn btn-cobalt mt-8">Voir le catalogue</Link>
+        <p className="mt-3 text-soft text-lg">{M.packBuilder ? "Compose ton pack de 5 abonnements en une minute." : "Cartes cadeaux, abonnements, packs : tout est dans le catalogue."}</p>
+        <Link href={M.packBuilder ? "/composer" : "/catalogue"} className="btn btn-cobalt mt-8">{M.packBuilder ? "Composer mon pack" : "Voir le catalogue"}</Link>
       </div>
     );
 
@@ -85,15 +92,26 @@ export default function CartPage() {
             <li key={l.slug} className="py-5 flex items-center gap-4">
               <span className="w-16 h-12 rounded-xl shrink-0" style={{ background: l.color }} aria-hidden="true" />
               <div className="flex-1">
-                <Link href={`/produit/${l.slug}`} className="font-bold hover:underline">{l.name}</Link>
-                <div className="text-soft text-sm whitespace-nowrap">{fcfa(l.price)} l&apos;unité</div>
+                {l.pack ? (
+                  <>
+                    <span className="font-bold">{l.name}</span>
+                    <div className="text-soft text-sm">{l.pack.installments === 2 ? "Payé en 2 fois : 1re tranche aujourd'hui" : "Payé en une fois"}</div>
+                  </>
+                ) : (
+                  <>
+                    <Link href={`/produit/${l.slug}`} className="font-bold hover:underline">{l.name}</Link>
+                    <div className="text-soft text-sm whitespace-nowrap">{money(l.price)} l&apos;unité</div>
+                  </>
+                )}
               </div>
-              <div className="flex items-center rounded-full border-2 border-line h-11">
-                <button className="w-10 h-full font-bold" onClick={() => setQty(l.slug, l.qty - 1)} aria-label="Moins">−</button>
-                <span className="w-6 text-center font-bold tabular-nums">{l.qty}</span>
-                <button className="w-10 h-full font-bold" onClick={() => setQty(l.slug, l.qty + 1)} aria-label="Plus">+</button>
-              </div>
-              <div className="hidden sm:block w-28 text-right font-bold whitespace-nowrap tabular-nums">{fcfa(l.price * l.qty)}</div>
+              {!l.pack && (
+                <div className="flex items-center rounded-full border-2 border-line h-11">
+                  <button className="w-10 h-full font-bold" onClick={() => setQty(l.slug, l.qty - 1)} aria-label="Moins">−</button>
+                  <span className="w-6 text-center font-bold tabular-nums">{l.qty}</span>
+                  <button className="w-10 h-full font-bold" onClick={() => setQty(l.slug, l.qty + 1)} aria-label="Plus">+</button>
+                </div>
+              )}
+              <div className="hidden sm:block w-28 text-right font-bold whitespace-nowrap tabular-nums">{money(l.price * l.qty)}</div>
               <button onClick={() => remove(l.slug)} className="w-11 h-11 rounded-full hover:bg-card text-xl" aria-label={`Retirer ${l.name}`}>×</button>
             </li>
           ))}
@@ -101,8 +119,8 @@ export default function CartPage() {
 
         <form onSubmit={onSubmit} className="rounded-[22px] bg-card p-6 sm:p-7 lg:sticky lg:top-24">
           <div className="flex justify-between items-baseline">
-            <span className="font-semibold">Total</span>
-            <span className="font-display text-3xl font-bold whitespace-nowrap">{fcfa(total)}</span>
+            <span className="font-semibold">{lines.some((l) => l.pack?.installments === 2) ? "À payer aujourd'hui" : "Total"}</span>
+            <span className="font-display text-3xl font-bold whitespace-nowrap">{money(total)}</span>
           </div>
 
           <div className="mt-6 grid gap-4">
@@ -111,12 +129,12 @@ export default function CartPage() {
               <input id="name" name="name" required className="field" autoComplete="name" />
             </div>
             <div>
-              <label className="label" htmlFor="email">E-mail (tes codes arrivent ici)</label>
+              <label className="label" htmlFor="email">{M.id === "fr" ? "E-mail (confirmation et suivi)" : "E-mail (tes codes arrivent ici)"}</label>
               <input id="email" name="email" type="email" required className="field" autoComplete="email" />
             </div>
             <div>
               <label className="label" htmlFor="phone">Téléphone / WhatsApp</label>
-              <input id="phone" name="phone" type="tel" className="field" autoComplete="tel" placeholder="+229 01 00 00 00 00" />
+              <input id="phone" name="phone" type="tel" className="field" autoComplete="tel" placeholder={M.phonePlaceholder} />
             </div>
             <div>
               <label className="label" htmlFor="note">Comptes à activer (pour les packs)</label>
@@ -140,10 +158,20 @@ export default function CartPage() {
             </div>
           </fieldset>
 
+          {M.id === "fr" && (
+            <label className="mt-6 flex gap-3 items-start text-[14px]">
+              <input type="checkbox" required className="mt-0.5 w-5 h-5 accent-[#1F3BFF] shrink-0" />
+              <span>
+                Je demande l&apos;activation immédiate de mes abonnements et je reconnais perdre mon droit de rétractation une fois l&apos;activation faite (
+                <Link href="/retractation" className="underline">en savoir plus</Link>).
+              </span>
+            </label>
+          )}
+
           {error && <p className="mt-4 rounded-xl bg-coral/10 text-coral font-semibold p-3" role="alert">{error}</p>}
 
           <button disabled={busy} className="btn btn-cobalt w-full mt-6 !min-h-[56px] text-[17px] disabled:opacity-60">
-            {busy ? "Un instant…" : method === "whatsapp" ? "Commander sur WhatsApp" : `Payer ${fcfa(total)}`}
+            {busy ? "Un instant…" : method === "whatsapp" ? "Commander sur WhatsApp" : `Payer ${money(total)}`}
           </button>
           <p className="mt-3 text-[13px] text-soft">En commandant, tu acceptes nos <Link href="/cgv" className="underline">conditions de vente</Link>.</p>
         </form>

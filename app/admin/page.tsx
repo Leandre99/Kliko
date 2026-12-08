@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db, hasDb } from "@/lib/supabase";
-import { fcfa, STATUS_LABEL } from "@/lib/format";
+import { money, STATUS_LABEL } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import NoDb from "@/components/NoDb";
 
@@ -26,15 +26,21 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const { data: month } = await db().from("orders").select("total,status").gte("created_at", since.toISOString()).in("status", ["paid", "delivered"]);
   const revenue = (month ?? []).reduce((a, o) => a + o.total, 0);
   const { count: toDeliver } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "paid");
+  const { data: dues } = await db().from("orders").select("second_due, second_due_at").gt("second_due", 0).in("status", ["paid", "delivered"]);
+  const dueTotal = (dues ?? []).reduce((a, o) => a + o.second_due, 0);
+  const overdue = (dues ?? []).filter((o) => o.second_due_at && new Date(o.second_due_at) < new Date()).length;
   const { count: toCheck } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "pending").eq("payment_method", "momo").not("payment_ref", "is", null);
 
   return (
     <>
       <h1 className="text-3xl font-extrabold">Commandes</h1>
       <div className="mt-6 grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-        <Stat label="Chiffre d'affaires 30 j" value={fcfa(revenue)} />
+        <Stat label="Chiffre d'affaires 30 j" value={money(revenue)} />
         <Stat label="Commandes payées 30 j" value={String(month?.length ?? 0)} />
         <Stat label="Paiements MoMo à vérifier" value={String(toCheck ?? 0)} hot={(toCheck ?? 0) > 0} />
+        {(dues?.length ?? 0) > 0 && (
+          <Stat label={`2e tranches à encaisser${overdue ? ` (${overdue} en retard)` : ""}`} value={money(dueTotal)} hot={overdue > 0} />
+        )}
         <Stat label="À livrer maintenant" value={String(toDeliver ?? 0)} hot={(toDeliver ?? 0) > 0} />
       </div>
 
@@ -64,7 +70,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 ) : (
                   <span className={`text-[13px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${COLORS[o.status]}`}>{STATUS_LABEL[o.status]}</span>
                 )}</td>
-                <td className="p-3 text-right font-bold whitespace-nowrap tabular-nums">{fcfa(o.total)}</td>
+                <td className="p-3 text-right font-bold whitespace-nowrap tabular-nums">{money(o.total)}</td>
                 <td className="p-3 whitespace-nowrap text-soft">{new Date(o.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
               </tr>
             ))}

@@ -63,3 +63,12 @@ export async function refreshDeliveredStatus(orderId: string): Promise<void> {
     await mailDelivery({ ...order, status: "delivered" }, items);
   }
 }
+
+/** Enregistre le paiement de la 2e tranche (une seule fois). */
+export async function markSecondPaid(orderId: string, paymentRef?: string): Promise<void> {
+  await db()
+    .from("orders")
+    .update({ second_due: 0, second_paid_at: new Date().toISOString(), ...(paymentRef ? { second_payment_ref: paymentRef } : {}) })
+    .eq("id", orderId)
+    .gt("second_due", 0);
+}

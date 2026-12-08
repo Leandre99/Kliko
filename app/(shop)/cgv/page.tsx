@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { market } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
 // Modèle de base : à faire relire et compléter avec tes informations légales.
 export default function CGV() {
+  const m = market();
+  const fr = m.id === "fr";
   return (
     <article className="wrap py-10 sm:py-14 max-w-3xl">
       <h1 className="text-[clamp(30px,5vw,48px)] font-extrabold">Conditions générales de vente</h1>
@@ -11,15 +14,15 @@ export default function CGV() {
       <div className="mt-8 space-y-6 text-[17px] leading-relaxed">
         <section>
           <h2 className="text-xl font-bold mb-2">1. Vendeur</h2>
-          <p>Le site Kliko est édité par [raison sociale], [adresse], [numéro d&apos;immatriculation], joignable par WhatsApp et par e-mail.</p>
+          <p>Le site {m.brand} est édité par [raison sociale], [adresse], [numéro d&apos;immatriculation], joignable par WhatsApp et par e-mail.</p>
         </section>
         <section>
           <h2 className="text-xl font-bold mb-2">2. Produits</h2>
-          <p>Kliko vend des produits numériques (cartes cadeaux, codes, accès à des contenus) et des services. Les cartes cadeaux sont achetées auprès de distributeurs autorisés. Chaque fiche précise la région, la durée et le mode de livraison.</p>
+          <p>{fr ? `${m.brand} vend des packs d'abonnements numériques composés par le client (${m.packSize} services au choix) pour une durée donnée, activés sur les propres comptes du client.` : `${m.brand} vend des produits numériques (cartes cadeaux, codes, accès à des contenus) et des services. Les cartes cadeaux sont achetées auprès de distributeurs autorisés. Chaque fiche précise la région, la durée et le mode de livraison.`}</p>
         </section>
         <section>
           <h2 className="text-xl font-bold mb-2">3. Prix et paiement</h2>
-          <p>Les prix sont en francs CFA (XOF), toutes taxes comprises. Le paiement se fait par Mobile Money (FedaPay), carte bancaire (Stripe) ou selon les instructions données sur WhatsApp. La commande est validée à la confirmation du paiement.</p>
+          <p>{fr ? "Les prix sont en euros, toutes taxes comprises. Le paiement se fait par carte bancaire via Stripe ou selon les instructions données sur WhatsApp. Le pack d'un an peut être réglé en deux fois sans frais : la moitié à la commande, le solde 30 jours plus tard. La commande est validée à la confirmation du premier paiement." : "Les prix sont en francs CFA (XOF), toutes taxes comprises. Le paiement se fait par Mobile Money (FedaPay), carte bancaire (Stripe) ou selon les instructions données sur WhatsApp. La commande est validée à la confirmation du paiement."}</p>
         </section>
         <section>
           <h2 className="text-xl font-bold mb-2">4. Livraison</h2>

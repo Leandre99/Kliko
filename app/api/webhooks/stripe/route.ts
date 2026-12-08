@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { markPaid } from "@/lib/orders";
+import { markPaid, markSecondPaid } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,8 @@ export async function POST(req: NextRequest) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     if (session.payment_status === "paid" && session.metadata?.order_id) {
-      await markPaid(session.metadata.order_id, session.id);
+      if (session.metadata.installment === "2") await markSecondPaid(session.metadata.order_id, session.id);
+      else await markPaid(session.metadata.order_id, session.id);
     }
   }
   return NextResponse.json({ received: true });

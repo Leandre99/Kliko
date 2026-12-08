@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { hasDb } from "@/lib/supabase";
 import { getProducts, getStock } from "@/lib/products";
-import { fcfa } from "@/lib/format";
+import { fromMinor, money } from "@/lib/format";
+import { market } from "@/lib/market";
 import { deleteProduct, saveProduct } from "../actions";
 import NoDb from "@/components/NoDb";
 import { PassVisual } from "@/components/PassCard";
@@ -34,7 +35,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                   {p.featured && " · en vedette"}
                 </div>
               </div>
-              <div className="font-bold whitespace-nowrap">{fcfa(p.price)}</div>
+              <div className="font-bold whitespace-nowrap">{money(p.price)}</div>
               <Link href={`/admin/produits?edit=${p.id}`} className="btn btn-ink !min-h-[40px] !px-4">Modifier</Link>
             </li>
           ))}
@@ -64,8 +65,8 @@ function ProductForm({ p }: { p: Product | null }) {
           <textarea id="description" name="description" rows={4} className="field" defaultValue={p?.description ?? ""} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <F label="Prix (FCFA)" name="price" v={p?.price} type="number" required />
-          <F label="Prix barré" name="compare_price" v={p?.compare_price} type="number" />
+          <F label={`Prix (${market().currency === "EUR" ? "€" : "FCFA"})`} name="price" v={fromMinor(p?.price)} required placeholder={market().currency === "EUR" ? "59,99" : "18900"} />
+          <F label="Prix barré" name="compare_price" v={fromMinor(p?.compare_price)} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>

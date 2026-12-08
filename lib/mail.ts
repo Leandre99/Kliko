@@ -1,6 +1,7 @@
 import "server-only";
 import type { Order, OrderItem } from "./types";
-import { fcfa, siteUrl } from "./format";
+import { money, siteUrl } from "./format";
+import { market } from "./market";
 
 function esc(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -13,7 +14,7 @@ export async function sendMail(to: string, subject: string, html: string) {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || "Kliko <onboarding@resend.dev>", to, subject, html }),
+      body: JSON.stringify({ from: process.env.MAIL_FROM || `${market().brand} <onboarding@resend.dev>`, to, subject, html }),
     });
   } catch (e) {
     console.error("Envoi e-mail impossible", e);
@@ -38,7 +39,7 @@ export async function mailDelivery(order: Order, items: OrderItem[]) {
     `Ta commande ${order.ref} est livrée`,
     `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111">
       <h2 style="color:#1F3BFF">Merci ${esc(order.customer_name)} !</h2>
-      <p>Voici ta livraison pour la commande <b>${esc(order.ref)}</b> (${fcfa(order.total)}).</p>
+      <p>Voici ta livraison pour la commande <b>${esc(order.ref)}</b> (${money(order.total)}).</p>
       <table style="width:100%;border-collapse:collapse">${rows}</table>
       <p><a href="${orderLink(order)}">Voir ma commande en ligne</a></p>
     </div>`

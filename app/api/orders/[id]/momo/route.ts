@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 import { sendMail } from "@/lib/mail";
-import { fcfa } from "@/lib/format";
+import { money } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .eq("id", id);
 
   const admin = process.env.ADMIN_EMAIL;
-  if (admin) await sendMail(admin, `Paiement à vérifier : ${order.ref}`, `<p>${order.ref} · ${fcfa(order.total)}<br>${line}</p>`);
+  if (admin) await sendMail(admin, `Paiement à vérifier : ${order.ref}`, `<p>${order.ref} · ${money(order.total)}<br>${line}</p>`);
 
   return NextResponse.json({ ok: true });
 }

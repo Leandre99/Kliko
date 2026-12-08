@@ -48,7 +48,38 @@ export interface Order {
   created_at: string;
   paid_at: string | null;
   delivered_at: string | null;
+  installments: number;
+  second_due: number;
+  second_due_at: string | null;
+  second_paid_at: string | null;
   order_items?: OrderItem[];
+}
+
+export interface PackService {
+  id: string;
+  name: string;
+  detail: string | null;
+  color: string;
+  active: boolean;
+  sort: number;
+}
+
+export interface PackDuration {
+  id: string;
+  months: number;
+  label: string;
+  price: number;
+  compare_price: number | null;
+  allow_two_installments: boolean;
+  badge: string | null;
+  active: boolean;
+  sort: number;
+}
+
+export interface PackChoice {
+  durationId: string;
+  serviceIds: string[];
+  installments: 1 | 2;
 }
 
 export interface CartLine {
@@ -57,4 +88,6 @@ export interface CartLine {
   price: number;
   color: string;
   qty: number;
+  /** présent pour un pack composé : le serveur recalcule tout à partir de ces choix */
+  pack?: PackChoice;
 }

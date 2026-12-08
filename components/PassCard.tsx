@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { fcfa, initials } from "@/lib/format";
+import { money, initials } from "@/lib/format";
 import AddToCart from "./AddToCart";
 
 export function isLight(hex: string) {
@@ -60,9 +60,9 @@ export default function PassCard({ p, stock }: { p: Product; stock?: number }) {
         )}
         <div className="mt-auto pt-3 flex items-center justify-between gap-3">
           <div className="whitespace-nowrap">
-            <span className="font-display font-bold text-xl">{fcfa(p.price)}</span>
+            <span className="font-display font-bold text-xl">{money(p.price)}</span>
             {p.compare_price && p.compare_price > p.price && (
-              <span className="ml-2 text-soft line-through text-sm">{fcfa(p.compare_price)}</span>
+              <span className="ml-2 text-soft line-through text-sm">{money(p.compare_price)}</span>
             )}
           </div>
           {out ? (

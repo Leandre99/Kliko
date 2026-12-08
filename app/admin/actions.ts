@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase";
 import { ADMIN_COOKIE, isAdminCookie } from "@/lib/admin";
-import { autoDeliver, markPaid, refreshDeliveredStatus } from "@/lib/orders";
+import { autoDeliver, markPaid, markSecondPaid, refreshDeliveredStatus } from "@/lib/orders";
+import { toMinor } from "@/lib/format";
 
 async function requireAdmin() {
   const c = (await cookies()).get(ADMIN_COOKIE)?.value;
@@ -74,8 +75,8 @@ export async function saveProduct(f: FormData) {
     category: str(f, "category") || "Divers",
     tagline: str(f, "tagline") || null,
     description: str(f, "description") || null,
-    price: int(f, "price") ?? 0,
-    compare_price: int(f, "compare_price"),
+    price: toMinor(str(f, "price")) ?? 0,
+    compare_price: toMinor(str(f, "compare_price")),
     duration_label: str(f, "duration_label") || null,
     delivery_mode: str(f, "delivery_mode") === "auto" ? "auto" : "manual",
     color: /^#[0-9a-fA-F]{6}$/.test(str(f, "color")) ? str(f, "color") : "#1F3BFF",
@@ -120,4 +121,67 @@ export async function deleteFreeCode(f: FormData) {
   await requireAdmin();
   await db().from("codes").delete().eq("id", str(f, "id")).is("order_id", null);
   revalidatePath("/admin/stock");
+}
+
+/* ---------- 2e tranche ---------- */
+
+export async function confirmSecondPayment(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id");
+  await markSecondPaid(id, str(f, "ref") || "manuel");
+  revalidatePath(`/admin/commandes/${id}`);
+  revalidatePath("/admin");
+}
+
+/* ---------- Pack composé : services et durées ---------- */
+
+export async function savePackService(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id");
+  const row = {
+    name: str(f, "name"),
+    detail: str(f, "detail") || null,
+    color: /^#[0-9a-fA-F]{6}$/.test(str(f, "color")) ? str(f, "color") : "#1F3BFF",
+    active: f.get("active") === "on",
+    sort: int(f, "sort") ?? 100,
+  };
+  if (!row.name) throw new Error("Nom obligatoire");
+  const { error } = id ? await db().from("pack_services").update(row).eq("id", id) : await db().from("pack_services").insert(row);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/packs");
+  revalidatePath("/composer");
+}
+
+export async function deletePackService(f: FormData) {
+  await requireAdmin();
+  await db().from("pack_services").delete().eq("id", str(f, "id"));
+  revalidatePath("/admin/packs");
+  revalidatePath("/composer");
+}
+
+export async function savePackDuration(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id");
+  const row = {
+    label: str(f, "label"),
+    months: Math.max(1, int(f, "months") ?? 1),
+    price: toMinor(str(f, "price")) ?? 0,
+    compare_price: toMinor(str(f, "compare_price")),
+    allow_two_installments: f.get("allow_two_installments") === "on",
+    badge: str(f, "badge") || null,
+    active: f.get("active") === "on",
+    sort: int(f, "sort") ?? 100,
+  };
+  if (!row.label) throw new Error("Libellé obligatoire");
+  const { error } = id ? await db().from("pack_durations").update(row).eq("id", id) : await db().from("pack_durations").insert(row);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/packs");
+  revalidatePath("/composer");
+}
+
+export async function deletePackDuration(f: FormData) {
+  await requireAdmin();
+  await db().from("pack_durations").delete().eq("id", str(f, "id"));
+  revalidatePath("/admin/packs");
+  revalidatePath("/composer");
 }
